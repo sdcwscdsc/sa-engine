@@ -1,0 +1,33 @@
+name: GTA ONLINE WebAssembly Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-bindgen
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+
+      - name: Build browser version
+        run: bash tools/web/build.sh
+
+      - name: Upload browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: gta-online-web-build
+          path: web/pkg/
+          if-no-files-found: error
